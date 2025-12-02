@@ -1,0 +1,38 @@
+# Airflow
+logs/
+*.log
+airflow.db
+airflow.cfg
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Docker
+*.pid
+
+# Backup files
+dags/backup/
+
