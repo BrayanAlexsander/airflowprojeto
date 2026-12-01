@@ -45,14 +45,14 @@ O Data Warehouse implementa um modelo estrela (star schema) com as seguintes dim
 ## Indicadores (KPIs)
 
 1. Total de Vendas por Período
-2. Quantidade de Produtos Vendidos
+2. Margem Bruta Estimada
 3. Ticket Médio por Cliente
 4. Vendas por Região/Território
-5. Top 10 Produtos Mais Vendidos
+5. Concentração de Receita (Pareto)
 6. Crescimento de Vendas (Mês a Mês)
 7. Vendas por Categoria de Produto
 8. Performance de Vendedores
-9. Taxa de Conversão de Pedidos
+9. Frete e Desconto por Canal
 10. Análise de Sazonalidade
 
 ## Pré-requisitos
@@ -117,6 +117,7 @@ airflowprojeto/
 │   └── kpi_calculations_dag.py     # DAG de cálculo de KPIs
 ├── scripts/                        # Scripts SQL
 │   ├── ddl/                       # Data Definition Language
+│   ├── etl/                       # Carga da amostra e qualidade
 │   └── queries/                   # Queries de KPIs
 ├── docs/                          # Documentação
 ├── config/                        # Configurações

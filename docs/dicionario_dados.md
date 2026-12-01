@@ -147,6 +147,21 @@ Tabela de fatos contendo as transações de vendas.
 | LoadDate | TIMESTAMP | Data de carregamento | 2024-01-01 10:00:00 |
 | SourceSystem | VARCHAR(50) | Sistema de origem | AdventureWorks |
 
+### AuditCarga
+
+Registro da última validação bem-sucedida da carga.
+
+| Campo | Tipo | Descrição | Exemplo |
+|-------|------|-----------|---------|
+| AuditKey | BIGSERIAL | Chave primária | 1 |
+| NomeProcesso | VARCHAR(100) | DAG ou processo auditado | etl_adventureworks_dw_v2 |
+| DataExecucao | TIMESTAMP | Momento do registro | 2024-06-24 10:00:00 |
+| QtdFatos | INTEGER | Linhas em FactVendas | 78 |
+| QtdProdutos | INTEGER | Linhas em DimProduto | 6 |
+| QtdClientes | INTEGER | Linhas em DimCliente | 8 |
+| Status | VARCHAR(20) | Resultado da validação | SUCESSO |
+| Mensagem | TEXT | Regra atendida | Carga valida |
+
 ## 3. Relacionamentos
 
 - FactVendas.DataKey → DimTempo.DataKey

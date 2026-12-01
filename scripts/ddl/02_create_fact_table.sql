@@ -51,3 +51,14 @@ CREATE INDEX IF NOT EXISTS idx_factvendas_data_produto ON FactVendas(DataKey, Pr
 CREATE INDEX IF NOT EXISTS idx_factvendas_data_cliente ON FactVendas(DataKey, ClienteKey);
 CREATE INDEX IF NOT EXISTS idx_factvendas_data_territorio ON FactVendas(DataKey, TerritorioKey);
 
+CREATE TABLE IF NOT EXISTS AuditCarga (
+    AuditKey BIGSERIAL PRIMARY KEY,
+    NomeProcesso VARCHAR(100) NOT NULL,
+    DataExecucao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    QtdFatos INTEGER,
+    QtdProdutos INTEGER,
+    QtdClientes INTEGER,
+    Status VARCHAR(20) NOT NULL,
+    Mensagem TEXT
+);
+

@@ -13,7 +13,7 @@
 ### 1. Clonar o Repositório
 
 ```bash
-git clone https://github.com/[seu-usuario]/airflowprojeto.git
+git clone https://github.com/BrayanAlexsander/airflowprojeto.git
 cd airflowprojeto
 ```
 

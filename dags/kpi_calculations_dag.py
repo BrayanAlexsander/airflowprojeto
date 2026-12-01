@@ -39,10 +39,10 @@ kpi_01_total_vendas = PostgresOperator(
     dag=dag,
 )
 
-kpi_02_quantidade_produtos = PostgresOperator(
-    task_id='kpi_02_quantidade_produtos_vendidos',
+kpi_02_margem_bruta = PostgresOperator(
+    task_id='kpi_02_margem_bruta',
     postgres_conn_id='postgres_dw',
-    sql=read_sql_file('scripts/queries/kpi_02_quantidade_produtos_vendidos.sql'),
+    sql=read_sql_file('scripts/queries/kpi_02_margem_bruta.sql'),
     dag=dag,
 )
 
@@ -60,10 +60,10 @@ kpi_04_vendas_regiao = PostgresOperator(
     dag=dag,
 )
 
-kpi_05_top10_produtos = PostgresOperator(
-    task_id='kpi_05_top10_produtos_vendidos',
+kpi_05_concentracao = PostgresOperator(
+    task_id='kpi_05_concentracao_receita',
     postgres_conn_id='postgres_dw',
-    sql=read_sql_file('scripts/queries/kpi_05_top10_produtos_vendidos.sql'),
+    sql=read_sql_file('scripts/queries/kpi_05_concentracao_receita.sql'),
     dag=dag,
 )
 
@@ -88,10 +88,10 @@ kpi_08_performance_vendedores = PostgresOperator(
     dag=dag,
 )
 
-kpi_09_taxa_conversao = PostgresOperator(
-    task_id='kpi_09_taxa_conversao_pedidos',
+kpi_09_frete_desconto = PostgresOperator(
+    task_id='kpi_09_frete_e_desconto',
     postgres_conn_id='postgres_dw',
-    sql=read_sql_file('scripts/queries/kpi_09_taxa_conversao_pedidos.sql'),
+    sql=read_sql_file('scripts/queries/kpi_09_frete_e_desconto.sql'),
     dag=dag,
 )
 
@@ -102,8 +102,8 @@ kpi_10_sazonalidade = PostgresOperator(
     dag=dag,
 )
 
-[kpi_01_total_vendas, kpi_02_quantidade_produtos, kpi_03_ticket_medio,
- kpi_04_vendas_regiao, kpi_05_top10_produtos, kpi_06_crescimento,
- kpi_07_vendas_categoria, kpi_08_performance_vendedores, kpi_09_taxa_conversao,
+[kpi_01_total_vendas, kpi_02_margem_bruta, kpi_03_ticket_medio,
+ kpi_04_vendas_regiao, kpi_05_concentracao, kpi_06_crescimento,
+ kpi_07_vendas_categoria, kpi_08_performance_vendedores, kpi_09_frete_desconto,
  kpi_10_sazonalidade]
 

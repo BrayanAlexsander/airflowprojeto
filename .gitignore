@@ -3,6 +3,7 @@ logs/
 *.log
 airflow.db
 airflow.cfg
+.airflow/
 
 # Python
 __pycache__/

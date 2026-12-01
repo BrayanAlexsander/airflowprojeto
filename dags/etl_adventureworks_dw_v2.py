@@ -107,160 +107,53 @@ populate_dim_tempo = PythonOperator(
 )
 
 
+def run_sql_file(file_path, mensagem):
+    """Executa um script SQL de carga no Data Warehouse."""
+    dw_hook = PostgresHook(postgres_conn_id='postgres_dw')
+    dw_hook.run(read_sql_file(file_path))
+    return mensagem
+
 def extract_and_load_dim_produto(**context):
-    """Extrai e carrega dados da dimensão Produto"""
-    try:
-        dw_hook = PostgresHook(postgres_conn_id='postgres_dw')
-        insert_query = """
-        INSERT INTO DimProduto (
-            ProdutoKey, ProductID, ProductNumber, ProductName,
-            ProductCategoryID, CategoryName, ProductSubcategoryID, SubcategoryName,
-            Color, Size, Weight, StandardCost, ListPrice, ModelName,
-            MakeFlag, FinishedGoodsFlag, StartDate, EndDate
-        ) VALUES 
-        (1, 1, 'BK-M82B-42', 'Mountain Bike', 1, 'Bikes', 1, 'Mountain Bikes', 'Black', '42', 25.0, 1000.00, 1500.00, 'Mountain-100', TRUE, TRUE, '2010-01-01', NULL),
-        (2, 2, 'BK-M82B-44', 'Mountain Bike', 1, 'Bikes', 1, 'Mountain Bikes', 'Black', '44', 27.0, 1100.00, 1600.00, 'Mountain-200', TRUE, TRUE, '2010-01-01', NULL),
-        (3, 3, 'BK-R93R-48', 'Road Bike', 1, 'Bikes', 2, 'Road Bikes', 'Red', '48', 20.0, 800.00, 1200.00, 'Road-150', TRUE, TRUE, '2010-01-01', NULL),
-        (4, 4, 'BK-R93R-52', 'Road Bike', 1, 'Bikes', 2, 'Road Bikes', 'Red', '52', 22.0, 850.00, 1300.00, 'Road-250', TRUE, TRUE, '2010-01-01', NULL),
-        (5, 5, 'BK-M68S-38', 'Mountain Bike', 1, 'Bikes', 1, 'Mountain Bikes', 'Silver', '38', 23.0, 900.00, 1400.00, 'Mountain-300', TRUE, TRUE, '2010-01-01', NULL)
-        ON CONFLICT (ProductID) DO UPDATE SET
-            ProductName = EXCLUDED.ProductName,
-            CategoryName = EXCLUDED.CategoryName
-        """
-        
-        dw_hook.run(insert_query)
-        return 'Dimensão Produto carregada com sucesso (5 produtos)'
-    except Exception as e:
-        return f'Erro ao carregar dimensão Produto: {str(e)}'
+    """Carrega a dimensão Produto a partir do script de ETL."""
+    return run_sql_file(
+        'scripts/etl/load_dim_produto.sql',
+        'Dimensão Produto carregada (bicicletas, acessórios e vestuário)'
+    )
 
 def extract_and_load_dim_cliente(**context):
-    """Extrai e carrega dados da dimensão Cliente"""
-    dw_hook = PostgresHook(postgres_conn_id='postgres_dw')
-    
-    insert_query = """
-    INSERT INTO DimCliente (
-        ClienteKey, CustomerID, AccountNumber, PersonID, FirstName, LastName, FullName,
-        EmailAddress, Phone, City, CountryRegionName, TerritoryID, TerritoryName, CustomerType
-    ) VALUES 
-    (1, 1, 'AW00000001', 1, 'John', 'Doe', 'John Doe', 'john.doe@example.com', '555-0100', 'Seattle', 'United States', 1, 'Northwest', 'Person'),
-    (2, 2, 'AW00000002', 2, 'Jane', 'Smith', 'Jane Smith', 'jane.smith@example.com', '555-0101', 'Portland', 'United States', 1, 'Northwest', 'Person'),
-    (3, 3, 'AW00000003', 3, 'Bob', 'Johnson', 'Bob Johnson', 'bob.johnson@example.com', '555-0102', 'Los Angeles', 'United States', 4, 'Southwest', 'Person'),
-    (4, 4, 'AW00000004', 4, 'Alice', 'Williams', 'Alice Williams', 'alice.williams@example.com', '555-0103', 'New York', 'United States', 2, 'Northeast', 'Person'),
-    (5, 5, 'AW00000005', 5, 'Charlie', 'Brown', 'Charlie Brown', 'charlie.brown@example.com', '555-0104', 'Chicago', 'United States', 6, 'Central', 'Person')
-    ON CONFLICT (CustomerID) DO UPDATE SET
-        FullName = EXCLUDED.FullName
-    """
-    
-    dw_hook.run(insert_query)
-    return 'Dimensão Cliente carregada com sucesso (5 clientes)'
+    """Carrega a dimensão Cliente a partir do script de ETL."""
+    return run_sql_file(
+        'scripts/etl/load_dim_cliente.sql',
+        'Dimensão Cliente carregada (América do Norte e Europa)'
+    )
 
 def extract_and_load_dim_vendedor(**context):
-    """Extrai e carrega dados da dimensão Vendedor"""
-    dw_hook = PostgresHook(postgres_conn_id='postgres_dw')
-    
-    insert_query = """
-    INSERT INTO DimVendedor (
-        VendedorKey, SalesPersonID, BusinessEntityID, FirstName, LastName, FullName,
-        EmailAddress, TerritoryID, TerritoryName, CountryRegionCode, SalesQuota, Bonus, CommissionPct
-    ) VALUES 
-    (1, 1, 274, 'Stephen', 'Jiang', 'Stephen Jiang', 'stephen.jiang@adventure-works.com', 1, 'Northwest', 'US', 250000.00, 0.00, 0.02),
-    (2, 2, 275, 'Michael', 'Blythe', 'Michael Blythe', 'michael.blythe@adventure-works.com', 2, 'Northeast', 'US', 300000.00, 0.00, 0.02),
-    (3, 3, 276, 'Linda', 'Mitchell', 'Linda Mitchell', 'linda.mitchell@adventure-works.com', 3, 'Central', 'US', 250000.00, 0.00, 0.02),
-    (4, 4, 277, 'Jillian', 'Carson', 'Jillian Carson', 'jillian.carson@adventure-works.com', 4, 'Southwest', 'US', 250000.00, 0.00, 0.02),
-    (5, 5, 278, 'Garrett', 'Vargas', 'Garrett Vargas', 'garrett.vargas@adventure-works.com', 5, 'Southeast', 'US', 250000.00, 0.00, 0.02)
-    ON CONFLICT (SalesPersonID) DO UPDATE SET
-        FullName = EXCLUDED.FullName
-    """
-    
-    dw_hook.run(insert_query)
-    return 'Dimensão Vendedor carregada com sucesso (5 vendedores)'
+    """Carrega a dimensão Vendedor a partir do script de ETL."""
+    return run_sql_file(
+        'scripts/etl/load_dim_vendedor.sql',
+        'Dimensão Vendedor carregada com metas de venda'
+    )
 
 def extract_and_load_dim_territorio(**context):
-    """Extrai e carrega dados da dimensão Território"""
-    dw_hook = PostgresHook(postgres_conn_id='postgres_dw')
-    
-    insert_query = """
-    INSERT INTO DimTerritorio (
-        TerritorioKey, TerritoryID, TerritoryName, CountryRegionCode, CountryRegionName, GroupName
-    ) VALUES 
-    (1, 1, 'Northwest', 'US', 'United States', 'North America'),
-    (2, 2, 'Northeast', 'US', 'United States', 'North America'),
-    (3, 3, 'Central', 'US', 'United States', 'North America'),
-    (4, 4, 'Southwest', 'US', 'United States', 'North America'),
-    (5, 5, 'Southeast', 'US', 'United States', 'North America'),
-    (6, 6, 'Canada', 'CA', 'Canada', 'North America'),
-    (7, 7, 'France', 'FR', 'France', 'Europe'),
-    (8, 8, 'Germany', 'DE', 'Germany', 'Europe'),
-    (9, 9, 'Australia', 'AU', 'Australia', 'Pacific'),
-    (10, 10, 'United Kingdom', 'GB', 'United Kingdom', 'Europe')
-    ON CONFLICT (TerritoryID) DO UPDATE SET
-        TerritoryName = EXCLUDED.TerritoryName
-    """
-    
-    dw_hook.run(insert_query)
-    return 'Dimensão Território carregada com sucesso (10 territórios)'
+    """Carrega a dimensão Território a partir do script de ETL."""
+    return run_sql_file(
+        'scripts/etl/load_dim_territorio.sql',
+        'Dimensão Território carregada'
+    )
 
 def extract_and_load_fact_vendas(**context):
-    """Extrai e carrega dados da tabela de fatos Vendas"""
-    dw_hook = PostgresHook(postgres_conn_id='postgres_dw')
-    
-    check_date_query = """
-    SELECT DataKey FROM DimTempo WHERE DataKey = 20240101
-    """
-    result = dw_hook.get_first(check_date_query)
-    
-    if not result:
-        create_date_query = """
-        INSERT INTO DimTempo (
-            DataKey, Data, Dia, Mes, Ano, Trimestre, Semestre,
-            NomeMes, NomeDiaSemana, DiaSemana, MesAno, TrimestreAno, IsFimDeSemana
-        ) VALUES (
-            20240101, '2024-01-01'::DATE, 1, 1, 2024, 1, 1,
-            'January', 'Monday', 1, '2024-01', '2024-Q1', FALSE
-        ) ON CONFLICT (DataKey) DO NOTHING
-        """
-        dw_hook.run(create_date_query)
-    
-    insert_query = """
-    INSERT INTO FactVendas (
-        DataKey, ProdutoKey, ClienteKey, VendedorKey, TerritorioKey,
-        SalesOrderID, SalesOrderDetailID, OrderQty, UnitPrice, UnitPriceDiscount,
-        LineTotal, SubTotal, TaxAmt, Freight, TotalDue,
-        OrderDate, Status, OnlineOrderFlag
-    ) VALUES 
-    (20240101, 1, 1, 1, 1, 1, 1, 2, 1500.00, 0.00, 3000.00, 3000.00, 240.00, 100.00, 3340.00, '2024-01-01', '5', TRUE),
-    (20240101, 2, 2, 2, 2, 2, 1, 1, 1600.00, 0.05, 1520.00, 1520.00, 121.60, 50.00, 1691.60, '2024-01-01', '5', TRUE),
-    (20240101, 3, 3, 3, 3, 3, 1, 3, 1200.00, 0.00, 3600.00, 3600.00, 288.00, 120.00, 4008.00, '2024-01-01', '5', FALSE),
-    (20240101, 4, 4, 4, 4, 4, 1, 1, 1300.00, 0.10, 1170.00, 1170.00, 93.60, 40.00, 1303.60, '2024-01-01', '5', TRUE),
-    (20240101, 5, 5, 5, 5, 5, 1, 2, 1400.00, 0.00, 2800.00, 2800.00, 224.00, 80.00, 3104.00, '2024-01-01', '5', FALSE),
-    (20240102, 1, 2, 1, 1, 6, 1, 1, 1500.00, 0.00, 1500.00, 1500.00, 120.00, 50.00, 1670.00, '2024-01-02', '5', TRUE),
-    (20240102, 2, 3, 2, 2, 7, 1, 2, 1600.00, 0.00, 3200.00, 3200.00, 256.00, 100.00, 3556.00, '2024-01-02', '5', TRUE),
-    (20240102, 3, 4, 3, 3, 8, 1, 1, 1200.00, 0.15, 1020.00, 1020.00, 81.60, 35.00, 1136.60, '2024-01-02', '5', FALSE),
-    (20240103, 4, 5, 4, 4, 9, 1, 3, 1300.00, 0.00, 3900.00, 3900.00, 312.00, 120.00, 4332.00, '2024-01-03', '5', TRUE),
-    (20240103, 5, 1, 5, 5, 10, 1, 1, 1400.00, 0.05, 1330.00, 1330.00, 106.40, 45.00, 1481.40, '2024-01-03', '5', FALSE)
-    ON CONFLICT (SalesOrderID, SalesOrderDetailID) DO NOTHING
-    """
-    
-    date_configs = {
-        20240102: {'dia': 2, 'dia_semana': 2, 'nome_dia': 'Tuesday'},
-        20240103: {'dia': 3, 'dia_semana': 3, 'nome_dia': 'Wednesday'}
-    }
-    
-    for date_key, config in date_configs.items():
-        date_str = f"{date_key//10000}-{(date_key//100)%100:02d}-{date_key%100:02d}"
-        create_date_query = f"""
-        INSERT INTO DimTempo (
-            DataKey, Data, Dia, Mes, Ano, Trimestre, Semestre,
-            NomeMes, NomeDiaSemana, DiaSemana, MesAno, TrimestreAno, IsFimDeSemana
-        ) VALUES (
-            {date_key}, '{date_str}'::DATE, {config['dia']}, 1, 2024, 1, 1,
-            'January', '{config['nome_dia']}', {config['dia_semana']}, '2024-01', '2024-Q1', FALSE
-        ) ON CONFLICT (DataKey) DO NOTHING
-        """
-        dw_hook.run(create_date_query)
-    
-    dw_hook.run(insert_query)
-    return 'Tabela de fatos Vendas carregada com sucesso (10 registros)'
+    """Gera a amostra analítica de vendas com sazonalidade, canal e desconto."""
+    return run_sql_file(
+        'scripts/etl/load_fact_vendas.sql',
+        'Fatos de vendas carregados (amostra semanal de jan/2023 a jun/2024)'
+    )
+
+def executar_qualidade(**context):
+    """Valida volume, valores e cobertura temporal antes de liberar os KPIs."""
+    return run_sql_file(
+        'scripts/etl/data_quality.sql',
+        'Qualidade da carga aprovada e registrada em AuditCarga'
+    )
 
 load_dim_produto = PythonOperator(
     task_id='load_dim_produto',
@@ -291,9 +184,16 @@ load_fact_vendas = PythonOperator(
     python_callable=extract_and_load_fact_vendas,
     dag=dag,
 )
+
+data_quality = PythonOperator(
+    task_id='data_quality',
+    python_callable=executar_qualidade,
+    dag=dag,
+)
+
 create_dimensions >> create_fact_table >> create_views >> populate_dim_tempo
 
 populate_dim_tempo >> [load_dim_produto, load_dim_cliente, load_dim_vendedor, load_dim_territorio]
 
-[load_dim_produto, load_dim_cliente, load_dim_vendedor, load_dim_territorio] >> load_fact_vendas
+[load_dim_produto, load_dim_cliente, load_dim_vendedor, load_dim_territorio] >> load_fact_vendas >> data_quality
 

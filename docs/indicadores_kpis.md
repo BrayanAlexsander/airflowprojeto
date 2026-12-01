@@ -20,19 +20,20 @@ Este documento descreve os 10 indicadores (KPIs) implementados para análise de 
 
 **Arquivo**: `scripts/queries/kpi_01_total_vendas_periodo.sql`
 
-## 2. Quantidade de Produtos Vendidos
+## 2. Margem Bruta Estimada
 
-**Objetivo**: Identificar quais produtos têm maior volume de vendas.
+**Objetivo**: Separar produtos que vendem muito dos que realmente geram resultado. A margem usa a receita da linha e o custo padrão do produto.
 
 **Métricas**:
-- Quantidade Total Vendida
-- Número de Pedidos
-- Valor Total de Vendas
-- Preço Médio
+- Quantidade Vendida
+- Receita
+- Custo Estimado (quantidade × StandardCost)
+- Margem Bruta
+- Margem Percentual
 
-**Agrupamento**: Por Produto, Categoria, Subcategoria e Período
+**Agrupamento**: Por Categoria, Subcategoria e Produto
 
-**Arquivo**: `scripts/queries/kpi_02_quantidade_produtos_vendidos.sql`
+**Arquivo**: `scripts/queries/kpi_02_margem_bruta.sql`
 
 ## 3. Ticket Médio por Cliente
 
@@ -64,19 +65,17 @@ Este documento descreve os 10 indicadores (KPIs) implementados para análise de 
 
 **Arquivo**: `scripts/queries/kpi_04_vendas_por_regiao.sql`
 
-## 5. Top 10 Produtos Mais Vendidos
+## 5. Concentração de Receita (Pareto)
 
-**Objetivo**: Identificar os produtos com maior volume de vendas.
+**Objetivo**: Medir quanto da receita depende de poucos produtos. O indicador ordena os itens pela receita e marca a classe A quando a participação acumulada chega a 80%.
 
 **Métricas**:
-- Quantidade Total Vendida
-- Número de Pedidos
-- Valor Total de Vendas
-- Preço Médio
-- Total de Descontos
-- Percentual de Desconto
+- Receita do produto
+- Participação percentual
+- Participação acumulada
+- Classe Pareto (Classe A ou cauda longa)
 
-**Arquivo**: `scripts/queries/kpi_05_top10_produtos_vendidos.sql`
+**Arquivo**: `scripts/queries/kpi_05_concentracao_receita.sql`
 
 ## 6. Crescimento de Vendas (Mês a Mês)
 
@@ -124,21 +123,21 @@ Este documento descreve os 10 indicadores (KPIs) implementados para análise de 
 
 **Arquivo**: `scripts/queries/kpi_08_performance_vendedores.sql`
 
-## 9. Taxa de Conversão de Pedidos
+## 9. Frete e Desconto por Canal
 
-**Objetivo**: Analisar a eficiência dos processos de vendas.
+**Objetivo**: Comparar o peso do frete e do desconto na receita, separando pedidos online de pedidos de loja. Descontos sobem em novembro; frete aparece só no canal online.
 
 **Métricas**:
 - Total de Pedidos
-- Total de Clientes
-- Valor Total de Vendas
-- Ticket Médio
-- Pedidos por Cliente
-- Taxa de Conversão Completa
+- Receita
+- Total de Descontos
+- Total de Frete
+- Desconto sobre a receita
+- Frete sobre a receita
 
-**Segmentação**: Por Tipo de Pedido (Online/Offline) e Status
+**Segmentação**: Por Ano, Mês e Canal (Online ou Loja)
 
-**Arquivo**: `scripts/queries/kpi_09_taxa_conversao_pedidos.sql`
+**Arquivo**: `scripts/queries/kpi_09_frete_e_desconto.sql`
 
 ## 10. Análise de Sazonalidade
 
@@ -206,11 +205,13 @@ for row in results:
 
 Cada KPI fornece insights específicos:
 
-- **KPIs 1, 6, 10**: Foco em análise temporal e tendências
-- **KPIs 2, 5, 7**: Foco em produtos e categorias
-- **KPI 3**: Foco em comportamento do cliente
-- **KPIs 4, 8**: Foco em geografia e pessoas
-- **KPI 9**: Foco em eficiência operacional
+- **KPIs 1, 6 e 10**: tendência, crescimento e sazonalidade
+- **KPI 2**: resultado (margem), não só volume
+- **KPI 3**: comportamento do cliente
+- **KPIs 4 e 8**: território e vendedor, incluindo meta
+- **KPI 5**: concentração da receita em poucos produtos
+- **KPI 7**: mix por categoria
+- **KPI 9**: custo comercial do canal (frete e desconto)
 
 ## Próximos Passos
 

@@ -55,8 +55,19 @@ populate_dim_tempo → [load_dim_produto, load_dim_cliente,
 **Dependências:**
 ```
 [load_dim_produto, load_dim_cliente, load_dim_vendedor, load_dim_territorio] 
-→ load_fact_vendas
+→ load_fact_vendas → data_quality
 ```
+
+### 4. Qualidade da carga
+
+**Tarefa:** `data_quality`
+
+A task executa `scripts/etl/data_quality.sql` e só deixa a DAG em sucesso quando:
+- `FactVendas` tem pelo menos 50 linhas
+- não há quantidade, receita ou frete negativos
+- a amostra cobre pelo menos 12 meses distintos
+
+O resultado aprovado é gravado em `AuditCarga`.
 
 ## Detalhamento das Transformações
 
@@ -170,29 +181,16 @@ LEFT JOIN Person.CountryRegion cr ON ...
 
 ### Tabela de Fatos (FactVendas)
 
-**Extract:**
-```sql
-SELECT 
-    soh.SalesOrderID, sod.SalesOrderDetailID, soh.OrderDate,
-    soh.DueDate, soh.ShipDate, soh.Status, soh.OnlineOrderFlag,
-    soh.CustomerID, soh.SalesPersonID, soh.TerritoryID,
-    sod.ProductID, sod.OrderQty, sod.UnitPrice, sod.UnitPriceDiscount,
-    sod.LineTotal, soh.SubTotal, soh.TaxAmt, soh.Freight, soh.TotalDue
-FROM Sales.SalesOrderHeader soh
-INNER JOIN Sales.SalesOrderDetail sod ON ...
-WHERE soh.OrderDate >= DATEADD(MONTH, -12, GETDATE())
-```
+**Extract:** `scripts/etl/load_fact_vendas.sql` gera uma linha de pedido por semana, de 02/01/2023 a 24/06/2024, no mesmo grão de `SalesOrderDetail` (uma linha de produto por pedido).
 
 **Transform:**
-- Lookup de chaves das dimensões:
-  - DataKey: conversão de OrderDate para formato YYYYMMDD
-  - ProdutoKey: busca por ProductID
-  - ClienteKey: busca por CustomerID
-  - VendedorKey: busca por SalesPersonID
-  - TerritorioKey: busca por TerritoryID
-- Cálculo de campos derivados:
-  - DiscountAmount: UnitPrice * UnitPriceDiscount * OrderQty
-  - NetAmount: LineTotal - DiscountAmount
+- `DataKey` no formato YYYYMMDD, com join em `DimTempo`
+- produto, cliente e vendedor escolhidos por semana, dia do ano e mês, com join nas dimensões
+- território herdado do cliente
+- quantidade 4 em novembro/dezembro, 2 em junho/julho e 1 nos demais meses
+- desconto de 15% em novembro e de 5% em acessórios e vestuário
+- frete só quando o pedido é online
+- `DiscountAmount` e `NetAmount` calculados pela tabela de fatos
 
 **Load:**
 - Inserção apenas se todas as chaves de dimensão estiverem disponíveis
@@ -213,7 +211,7 @@ WHERE soh.OrderDate >= DATEADD(MONTH, -12, GETDATE())
 1. **Índices**: Criação de índices nas chaves estrangeiras e campos de busca frequente
 2. **Processamento Paralelo**: Dimensões carregadas em paralelo
 3. **Batch Processing**: Processamento em lotes para grandes volumes
-4. **Incremental Load**: Filtro por data para carregamento incremental (últimos 12 meses)
+4. **Amostra reproduzível**: a carga de fatos apaga e recria `FactVendas`, então cada execução da DAG parte do mesmo histórico semanal
 
 ### Métricas de Performance
 

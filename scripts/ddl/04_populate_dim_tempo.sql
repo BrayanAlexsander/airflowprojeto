@@ -1,13 +1,13 @@
 CREATE OR REPLACE FUNCTION populate_dim_tempo(start_date DATE, end_date DATE)
 RETURNS VOID AS $$
 DECLARE
-    current_date DATE;
+    dia_corrente DATE;
     data_key INTEGER;
 BEGIN
-    current_date := start_date;
+    dia_corrente := start_date;
     
-    WHILE current_date <= end_date LOOP
-        data_key := TO_CHAR(current_date, 'YYYYMMDD')::INTEGER;
+    WHILE dia_corrente <= end_date LOOP
+        data_key := TO_CHAR(dia_corrente, 'YYYYMMDD')::INTEGER;
         
         INSERT INTO DimTempo (
             DataKey,
@@ -25,22 +25,22 @@ BEGIN
             IsFimDeSemana
         ) VALUES (
             data_key,
-            current_date,
-            EXTRACT(DAY FROM current_date),
-            EXTRACT(MONTH FROM current_date),
-            EXTRACT(YEAR FROM current_date),
-            EXTRACT(QUARTER FROM current_date),
-            CASE WHEN EXTRACT(QUARTER FROM current_date) <= 2 THEN 1 ELSE 2 END,
-            TO_CHAR(current_date, 'Month'),
-            TO_CHAR(current_date, 'Day'),
-            EXTRACT(DOW FROM current_date),
-            TO_CHAR(current_date, 'YYYY-MM'),
-            TO_CHAR(current_date, 'YYYY') || '-Q' || EXTRACT(QUARTER FROM current_date),
-            CASE WHEN EXTRACT(DOW FROM current_date) IN (0, 6) THEN TRUE ELSE FALSE END
+            dia_corrente,
+            EXTRACT(DAY FROM dia_corrente),
+            EXTRACT(MONTH FROM dia_corrente),
+            EXTRACT(YEAR FROM dia_corrente),
+            EXTRACT(QUARTER FROM dia_corrente),
+            CASE WHEN EXTRACT(QUARTER FROM dia_corrente) <= 2 THEN 1 ELSE 2 END,
+            TO_CHAR(dia_corrente, 'Month'),
+            TO_CHAR(dia_corrente, 'Day'),
+            EXTRACT(DOW FROM dia_corrente),
+            TO_CHAR(dia_corrente, 'YYYY-MM'),
+            TO_CHAR(dia_corrente, 'YYYY') || '-Q' || EXTRACT(QUARTER FROM dia_corrente),
+            CASE WHEN EXTRACT(DOW FROM dia_corrente) IN (0, 6) THEN TRUE ELSE FALSE END
         )
         ON CONFLICT (DataKey) DO NOTHING;
         
-        current_date := current_date + INTERVAL '1 day';
+        dia_corrente := dia_corrente + INTERVAL '1 day';
     END LOOP;
 END;
 $$ LANGUAGE plpgsql;

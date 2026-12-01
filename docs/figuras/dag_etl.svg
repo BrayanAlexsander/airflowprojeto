@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="460" viewBox="0 0 1100 460">
+  <rect width="1100" height="460" fill="#ffffff"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#0f172a">
+    <path d="M175 70 H250 M430 70 H505 M685 70 H760" fill="none" stroke="#64748b" stroke-width="2"/>
+    <path d="M860 102 V138 H175 M860 138 H985 M175 138 V166 M445 138 V166 M715 138 V166 M985 138 V166" fill="none" stroke="#64748b" stroke-width="2"/>
+    <path d="M175 202 V230 H985 M445 202 V230 M715 202 V230 M985 202 V230 M580 230 V268" fill="none" stroke="#64748b" stroke-width="2"/>
+    <path d="M700 300 H800" fill="none" stroke="#64748b" stroke-width="2"/>
+
+    <rect x="40" y="38" width="135" height="64" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="107" y="64" text-anchor="middle" font-weight="700">create_dimensions</text>
+    <text x="107" y="84" text-anchor="middle" fill="#64748b">PostgresOperator</text>
+
+    <rect x="250" y="38" width="180" height="64" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="340" y="64" text-anchor="middle" font-weight="700">create_fact_table</text>
+    <text x="340" y="84" text-anchor="middle" fill="#64748b">PostgresOperator</text>
+
+    <rect x="505" y="38" width="180" height="64" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="595" y="64" text-anchor="middle" font-weight="700">create_views</text>
+    <text x="595" y="84" text-anchor="middle" fill="#64748b">PythonOperator</text>
+
+    <rect x="760" y="38" width="200" height="64" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="860" y="64" text-anchor="middle" font-weight="700">populate_dim_tempo</text>
+    <text x="860" y="84" text-anchor="middle" fill="#64748b">PythonOperator</text>
+
+    <rect x="70" y="166" width="210" height="36" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="175" y="189" text-anchor="middle" font-weight="700">load_dim_produto</text>
+    <rect x="340" y="166" width="210" height="36" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="445" y="189" text-anchor="middle" font-weight="700">load_dim_cliente</text>
+    <rect x="610" y="166" width="210" height="36" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="715" y="189" text-anchor="middle" font-weight="700">load_dim_vendedor</text>
+    <rect x="880" y="166" width="210" height="36" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+    <text x="985" y="189" text-anchor="middle" font-weight="700">load_dim_territorio</text>
+
+    <rect x="460" y="268" width="240" height="64" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="580" y="294" text-anchor="middle" font-weight="700">load_fact_vendas</text>
+    <text x="580" y="314" text-anchor="middle" fill="#64748b">PythonOperator</text>
+
+    <rect x="800" y="268" width="200" height="64" rx="6" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+    <text x="900" y="294" text-anchor="middle" font-weight="700">data_quality</text>
+    <text x="900" y="314" text-anchor="middle" fill="#64748b">PythonOperator</text>
+
+    <text x="550" y="400" text-anchor="middle" font-size="14" fill="#334155">DAG etl_adventureworks_dw_v2, na mesma ordem da aba Graph: dimensões em paralelo e qualidade no fim.</text>
+  </g>
+</svg>
